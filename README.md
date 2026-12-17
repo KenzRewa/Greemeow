@@ -1,15 +1,44 @@
-# GREEMEOW AI 1.0.0
+# GREEMEOW AI 1.1.0
 
-## Replit deployment
-Import this repository into Replit as a Node.js project and run `npm install`, then Run. The app listens on port 3000.
+GREEMEOW has three explicit modes. There is no automatic online mode and no cloud fallback.
 
-## AI modes
-- **Local**: Ollama endpoint, default model `qwen2.5:1.5b` (smaller for low-RAM PCs). To try OLMo 2, set `OLLAMA_MODEL=olmo2:7b` and run `ollama pull olmo2:7b`; the official Ollama library lists OLMo 2 as 7B/13B, so it is much heavier and unsuitable for a 4 GB RAM PC. Download the model on the machine running Ollama.
-- **Cloud**: add `CLOUD_API_KEY` in Replit Secrets; set `CLOUD_BASE_URL` and `CLOUD_MODEL` for an OpenAI-compatible provider.
-- **Hybrid Auto**: tries Ollama first, then cloud if configured.
+## Modes
 
-## Important offline limitation
-A Replit-hosted backend cannot use Ollama at `127.0.0.1` on your personal PC. For true offline use, run the backend and downloaded model on the same device, or bundle a supported on-device inference runtime/model in the Android app. A cloud model cannot answer without internet. Cloud services without credentials are not guaranteed; local inference is the no-API-key option.
+1. **OpenAI Builder** — OpenAI API for creating web and Android projects. It can write files to the configured GitHub repository only when the user explicitly asks to push, commit, save, or publish.
+2. **Qwen Coding** — local Ollama model, default `qwen2.5-coder:1.5b`, for programming and debugging.
+3. **Qwen Serious** — local Ollama model, default `qwen2.5:1.5b`, for analysis and serious discussion.
 
-## Android
-The web UI is responsive. Install it as a PWA from a browser, or wrap it as a native APK with Capacitor + Android Studio. The native APK is not prebuilt by this source commit.
+## Local setup
+
+Install Ollama, then pull both models:
+
+```bash
+ollama pull qwen2.5-coder:1.5b
+ollama pull qwen2.5:1.5b
+```
+
+Copy `.env.example` to `.env`, then run:
+
+```bash
+npm install
+npm start
+```
+
+Ollama modes need no API key and send prompts to the Ollama server configured by `OLLAMA_URL`. For a PC with 4 GB RAM, avoid running both models at once; Ollama loads the selected model when needed and performance depends on available memory.
+
+## OpenAI Builder and GitHub
+
+Set `OPENAI_API_KEY` to enable OpenAI Builder. This is the only mode that calls OpenAI.
+
+For optional GitHub publishing, also configure:
+- `GITHUB_TOKEN`: a fine-grained personal access token with Contents read/write access to the target repository.
+- `GITHUB_REPO`: repository in `owner/name` format.
+- `GITHUB_BRANCH`: target branch (default `main`).
+
+Builder may create or update up to 20 text files per GitHub operation. It only calls the GitHub write tool when the user explicitly requests a push, commit, save, or publish. Keep tokens in environment secrets; never put them in frontend code or commit them to Git.
+
+## Replit and offline notes
+
+Replit can host the web interface, but a Replit backend cannot reach Ollama at `127.0.0.1` on your personal PC. For local Qwen mode, run the backend on the same computer as Ollama, or configure a securely reachable Ollama endpoint. Do not expose Ollama publicly without authentication and network protections.
+
+The PWA can cache its interface, but that alone does not provide AI inference offline on Android. The Android APK workflow packages the interface; a true on-device Android model runtime is a separate feature.
