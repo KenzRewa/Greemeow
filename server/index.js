@@ -149,10 +149,11 @@ app.get("/api/health", (_, res) => res.json({
   ok: true,
   name: "GREEMEOW AI",
   version: "1.1.0",
-  openaiConfigured: !!process.env.OPENAI_API_KEY,\n  ollamaCloudConfigured: !!process.env.OLLAMA_API_KEY,
+  openaiConfigured: !!process.env.OPENAI_API_KEY,
+  ollamaCloudConfigured: !!process.env.OLLAMA_API_KEY,
   githubConfigured: !!(process.env.GITHUB_TOKEN && process.env.GITHUB_REPO),
-  codingModel: process.env.OLLAMA_CODING_MODEL || "qwen2.5-coder:1.5b",
-  seriousModel: process.env.OLLAMA_SERIOUS_MODEL || "qwen2.5:1.5b"
+  codingModel: process.env.OLLAMA_CODING_MODEL || "qwen3-coder:480b-cloud",
+  seriousModel: process.env.OLLAMA_SERIOUS_MODEL || "qwen3-vl:235b-cloud"
 }));
 
 app.post("/api/chat", async (req, res) => {
