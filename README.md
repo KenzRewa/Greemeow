@@ -1,42 +1,37 @@
-# GREEMEOW AI 1.1.0
+# GREEMEOW AI 1.2.0
 
-GREEMEOW runs as an internet-hosted web app. Qwen inference is handled by **Ollama Cloud**, not by the user's PC or phone. The app server sends requests to Ollama's hosted API.
+GREEMEOW is built and deployed from GitHub. **No Replit is used.** GitHub Actions deploys the web app and API Worker to Cloudflare Workers. The browser and APK call the online Worker endpoint; neither device runs a local AI model.
 
-## Three modes
+## Three AI modes
 
-1. **OpenAI Builder** — OpenAI API for creating web and Android projects. It can write project files to the configured GitHub repository only when the user explicitly asks to push, commit, save, or publish.
-2. **Qwen Coding** — Ollama Cloud model `qwen3-coder:480b-cloud` for programming, debugging, and software-building assistance.
-3. **Qwen Serious** — Ollama Cloud model `qwen3-vl:235b-cloud` for serious discussion, analysis, planning, and reasoning.
+1. **OpenAI Builder** — OpenAI API for building web and Android projects. When the user explicitly asks to save, commit, push, or publish, Builder can create or update project files in the configured GitHub repository.
+2. **Qwen Coding** — Ollama Cloud model `qwen3-coder:480b-cloud` for software development and debugging.
+3. **Qwen Serious** — Ollama Cloud model `qwen3-vl:235b-cloud` for analysis and serious discussions.
 
-There is no local Ollama runtime and no automatic fallback between providers.
+Qwen cloud inference uses Ollama's hosted HTTPS API. No Ollama installation is needed on a PC or phone.
 
-## Deploy on Replit
+## One-time GitHub setup
 
-1. Import this GitHub repository into Replit as a Node.js app.
-2. Add the environment variables below in Replit Secrets.
-3. Run `npm install`, then start the app with `npm start` (or the Run button).
+In the GitHub repository, open **Settings → Secrets and variables → Actions → New repository secret** and add:
 
-Required for both Qwen modes:
-- `OLLAMA_BASE_URL=https://ollama.com/api`
-- `OLLAMA_API_KEY`: an API key created in your Ollama account.
+| Secret | Purpose |
+|---|---|
+| `CLOUDFLARE_API_TOKEN` | Deploy the Worker. Create a token with Cloudflare Workers edit permission. |
+| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare account identifier. |
+| `OLLAMA_API_KEY` | Required for the two Qwen Cloud modes. |
+| `OPENAI_API_KEY` | Required only for OpenAI Builder. |
+| `GREEMEOW_GITHUB_TOKEN` | Optional; fine-grained token with Contents read/write access to this repo, used by Builder for explicit GitHub publishing. |
 
-The Qwen model defaults are:
-- `OLLAMA_CODING_MODEL=qwen3-coder:480b-cloud`
-- `OLLAMA_SERIOUS_MODEL=qwen3-vl:235b-cloud`
+Push to `main` or manually run **Deploy GREEMEOW to Cloudflare** in GitHub Actions. The workflow deploys both the static web interface and the Worker API. The final deployment output includes the public `workers.dev` URL.
 
-You do not need to install Ollama on the Replit container, PC, or Android phone. The backend calls Ollama Cloud over HTTPS. Ollama's hosted API requires an API key and cloud usage may depend on the account's plan/credits. Keep the key in Replit Secrets; never put it in browser code or commit it to Git.
+## Android APK
 
-## OpenAI Builder and GitHub
+The APK is built through the separate **Build Android APK** GitHub Actions workflow. The app package needs the deployed Worker URL to send API requests. Once the Cloudflare URL is known, add a repository Actions Variable named `GREEMEOW_API_BASE_URL` with that URL; the APK workflow injects it into the app at build time.
 
-Set `OPENAI_API_KEY` to enable OpenAI Builder. This is separate from the Qwen modes.
+## Security
 
-For optional GitHub publishing, also configure:
-- `GITHUB_TOKEN`: a fine-grained personal access token with Contents read/write access to the target repository.
-- `GITHUB_REPO`: repository in `owner/name` format.
-- `GITHUB_BRANCH`: target branch (default `main`).
+Do not put Ollama, OpenAI, Cloudflare, or GitHub secrets in the `web/` folder or commit them to Git. The Worker keeps provider keys server-side. The Worker endpoint is internet-accessible; before sharing it publicly, configure Cloudflare rate limiting and an access policy to prevent unexpected API usage. GitHub write access should use a fine-grained token limited to this repository.
 
-Builder may create or update up to 20 text files per GitHub operation. It only calls the GitHub write tool when the user explicitly requests a push, commit, save, or publish. Keep tokens in environment secrets.
+## Local development
 
-## Android and offline note
-
-The Android APK is a client for the hosted GREEMEOW backend. Qwen responses require internet access. The PWA can cache its interface, but that does not make AI inference available offline.
+The production deployment path is GitHub Actions → Cloudflare Workers. The legacy Express server under `server/` is for development only and is not the production API host.
