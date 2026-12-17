@@ -15,12 +15,12 @@ const modePrompts = {
   "qwen-serious": "You are GREEMEOW Qwen Serious. You run through Ollama Cloud on the internet. Give thoughtful, careful, structured answers for serious discussion, reasoning, planning, and problem solving. Be candid about uncertainty."
 };
 
-async function ollamaCloud(messages, model) {
+async function ollamaCloud(messages, model, modeKey) {
   const apiKey = process.env.OLLAMA_API_KEY;
   if (!apiKey) {
     throw new Error("Ollama Cloud belum dikonfigurasi. Tambahkan OLLAMA_API_KEY di Replit Secrets. Qwen berjalan melalui internet, bukan di komputer lokal.");
   }
-  const base = (process.env.OLLAMA_BASE_URL || "https://ollama.com/api").replace(/\\/$/, "");
+  const base = (process.env.OLLAMA_BASE_URL || "https://ollama.com/api").replace(/\/$/, "");
   const response = await fetch(base + "/chat", {
     method: "POST",
     headers: {
@@ -29,7 +29,7 @@ async function ollamaCloud(messages, model) {
     },
     body: JSON.stringify({
       model,
-      messages: [{ role: "system", content: baseSystem + "\\n" + modePrompts[model === (process.env.OLLAMA_CODING_MODEL || "qwen3-coder:480b-cloud") ? "qwen-coding" : "qwen-serious"] }, ...messages],
+      messages: [{ role: "system", content: baseSystem + "\n" + modePrompts[modeKey] }, ...messages],
       stream: false
     })
   });
@@ -170,13 +170,13 @@ app.post("/api/chat", async (req, res) => {
     }
     if (mode === "qwen-coding") {
       return res.json({
-        reply: await ollamaCloud(messages, process.env.OLLAMA_CODING_MODEL || "qwen3-coder:480b-cloud"),
+        reply: await ollamaCloud(messages, process.env.OLLAMA_CODING_MODEL || "qwen3-coder:480b-cloud", "qwen-coding"),
         provider: "Ollama Cloud · Qwen Coding"
       });
     }
     if (mode === "qwen-serious") {
       return res.json({
-        reply: await ollamaCloud(messages, process.env.OLLAMA_SERIOUS_MODEL || "qwen3-vl:235b-cloud"),
+        reply: await ollamaCloud(messages, process.env.OLLAMA_SERIOUS_MODEL || "qwen3-vl:235b-cloud", "qwen-serious"),
         provider: "Ollama Cloud · Qwen Serious"
       });
     }
