@@ -11,23 +11,30 @@ app.use(express.static(path.join(__dirname, "../web")));
 
 const baseSystem = "You are GREEMEOW, a helpful and honest AI assistant. Reply in the user's language. Never claim actions you did not perform.";
 const modePrompts = {
-  "qwen-coding": "You are GREEMEOW Qwen Coding. You run locally through Ollama. Focus on programming, debugging, architecture, commands, and complete practical code. Explain important assumptions and never claim code was executed unless it was.",
-  "qwen-serious": "You are GREEMEOW Qwen Serious. You run locally through Ollama. Give thoughtful, careful, structured answers for serious discussion, reasoning, planning, and problem solving. Be candid about uncertainty."
+  "qwen-coding": "You are GREEMEOW Qwen Coding. You run through Ollama Cloud on the internet. Focus on programming, debugging, architecture, commands, and complete practical code. Explain important assumptions and never claim code was executed unless it was.",
+  "qwen-serious": "You are GREEMEOW Qwen Serious. You run through Ollama Cloud on the internet. Give thoughtful, careful, structured answers for serious discussion, reasoning, planning, and problem solving. Be candid about uncertainty."
 };
 
-async function ollama(messages, model) {
-  const base = (process.env.OLLAMA_URL || "http://127.0.0.1:11434").replace(/\/$/, "");
-  const response = await fetch(base + "/api/chat", {
+async function ollamaCloud(messages, model) {
+  const apiKey = process.env.OLLAMA_API_KEY;
+  if (!apiKey) {
+    throw new Error("Ollama Cloud belum dikonfigurasi. Tambahkan OLLAMA_API_KEY di Replit Secrets. Qwen berjalan melalui internet, bukan di komputer lokal.");
+  }
+  const base = (process.env.OLLAMA_BASE_URL || "https://ollama.com/api").replace(/\\/$/, "");
+  const response = await fetch(base + "/chat", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Authorization": "Bearer " + apiKey,
+      "Content-Type": "application/json"
+    },
     body: JSON.stringify({
       model,
-      messages: [{ role: "system", content: baseSystem + "\n" + modePrompts[model === (process.env.OLLAMA_CODING_MODEL || "qwen2.5-coder:1.5b") ? "qwen-coding" : "qwen-serious"] }, ...messages],
+      messages: [{ role: "system", content: baseSystem + "\\n" + modePrompts[model === (process.env.OLLAMA_CODING_MODEL || "qwen3-coder:480b-cloud") ? "qwen-coding" : "qwen-serious"] }, ...messages],
       stream: false
     })
   });
   const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.error || "Ollama HTTP " + response.status);
+  if (!response.ok) throw new Error(data.error || "Ollama Cloud HTTP " + response.status);
   return data.message?.content || "";
 }
 
@@ -142,7 +149,7 @@ app.get("/api/health", (_, res) => res.json({
   ok: true,
   name: "GREEMEOW AI",
   version: "1.1.0",
-  openaiConfigured: !!process.env.OPENAI_API_KEY,
+  openaiConfigured: !!process.env.OPENAI_API_KEY,\n  ollamaCloudConfigured: !!process.env.OLLAMA_API_KEY,
   githubConfigured: !!(process.env.GITHUB_TOKEN && process.env.GITHUB_REPO),
   codingModel: process.env.OLLAMA_CODING_MODEL || "qwen2.5-coder:1.5b",
   seriousModel: process.env.OLLAMA_SERIOUS_MODEL || "qwen2.5:1.5b"
@@ -163,14 +170,14 @@ app.post("/api/chat", async (req, res) => {
     }
     if (mode === "qwen-coding") {
       return res.json({
-        reply: await ollama(messages, process.env.OLLAMA_CODING_MODEL || "qwen2.5-coder:1.5b"),
-        provider: "Ollama · Qwen Coding"
+        reply: await ollamaCloud(messages, process.env.OLLAMA_CODING_MODEL || "qwen3-coder:480b-cloud"),
+        provider: "Ollama Cloud · Qwen Coding"
       });
     }
     if (mode === "qwen-serious") {
       return res.json({
-        reply: await ollama(messages, process.env.OLLAMA_SERIOUS_MODEL || "qwen2.5:1.5b"),
-        provider: "Ollama · Qwen Serious"
+        reply: await ollamaCloud(messages, process.env.OLLAMA_SERIOUS_MODEL || "qwen3-vl:235b-cloud"),
+        provider: "Ollama Cloud · Qwen Serious"
       });
     }
     return res.status(400).json({ error: "Mode tidak dikenal." });
