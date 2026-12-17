@@ -4,7 +4,10 @@ on:
   push:
     branches: ["main"]
     tags: ["v*"]
-permissions:\n  contents: read\n\njobs:
+permissions:
+  contents: read
+
+jobs:
   build:
     runs-on: ubuntu-latest
     steps:
