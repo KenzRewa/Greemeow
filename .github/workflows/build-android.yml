@@ -28,7 +28,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v4
       - name: Configure remote Worker API endpoint
         env:
           GREEMEOW_API_BASE_URL: ${{ vars.GREEMEOW_API_BASE_URL }}
