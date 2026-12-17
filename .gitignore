@@ -1,0 +1,5 @@
+node_modules/
+.env
+.cache/
+android/.gradle/
+android/app/build/
