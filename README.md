@@ -1,44 +1,42 @@
 # GREEMEOW AI 1.1.0
 
-GREEMEOW has three explicit modes. There is no automatic online mode and no cloud fallback.
+GREEMEOW runs as an internet-hosted web app. Qwen inference is handled by **Ollama Cloud**, not by the user's PC or phone. The app server sends requests to Ollama's hosted API.
 
-## Modes
+## Three modes
 
-1. **OpenAI Builder** — OpenAI API for creating web and Android projects. It can write files to the configured GitHub repository only when the user explicitly asks to push, commit, save, or publish.
-2. **Qwen Coding** — local Ollama model, default `qwen2.5-coder:1.5b`, for programming and debugging.
-3. **Qwen Serious** — local Ollama model, default `qwen2.5:1.5b`, for analysis and serious discussion.
+1. **OpenAI Builder** — OpenAI API for creating web and Android projects. It can write project files to the configured GitHub repository only when the user explicitly asks to push, commit, save, or publish.
+2. **Qwen Coding** — Ollama Cloud model `qwen3-coder:480b-cloud` for programming, debugging, and software-building assistance.
+3. **Qwen Serious** — Ollama Cloud model `qwen3-vl:235b-cloud` for serious discussion, analysis, planning, and reasoning.
 
-## Local setup
+There is no local Ollama runtime and no automatic fallback between providers.
 
-Install Ollama, then pull both models:
+## Deploy on Replit
 
-```bash
-ollama pull qwen2.5-coder:1.5b
-ollama pull qwen2.5:1.5b
-```
+1. Import this GitHub repository into Replit as a Node.js app.
+2. Add the environment variables below in Replit Secrets.
+3. Run `npm install`, then start the app with `npm start` (or the Run button).
 
-Copy `.env.example` to `.env`, then run:
+Required for both Qwen modes:
+- `OLLAMA_BASE_URL=https://ollama.com/api`
+- `OLLAMA_API_KEY`: an API key created in your Ollama account.
 
-```bash
-npm install
-npm start
-```
+The Qwen model defaults are:
+- `OLLAMA_CODING_MODEL=qwen3-coder:480b-cloud`
+- `OLLAMA_SERIOUS_MODEL=qwen3-vl:235b-cloud`
 
-Ollama modes need no API key and send prompts to the Ollama server configured by `OLLAMA_URL`. For a PC with 4 GB RAM, avoid running both models at once; Ollama loads the selected model when needed and performance depends on available memory.
+You do not need to install Ollama on the Replit container, PC, or Android phone. The backend calls Ollama Cloud over HTTPS. Ollama's hosted API requires an API key and cloud usage may depend on the account's plan/credits. Keep the key in Replit Secrets; never put it in browser code or commit it to Git.
 
 ## OpenAI Builder and GitHub
 
-Set `OPENAI_API_KEY` to enable OpenAI Builder. This is the only mode that calls OpenAI.
+Set `OPENAI_API_KEY` to enable OpenAI Builder. This is separate from the Qwen modes.
 
 For optional GitHub publishing, also configure:
 - `GITHUB_TOKEN`: a fine-grained personal access token with Contents read/write access to the target repository.
 - `GITHUB_REPO`: repository in `owner/name` format.
 - `GITHUB_BRANCH`: target branch (default `main`).
 
-Builder may create or update up to 20 text files per GitHub operation. It only calls the GitHub write tool when the user explicitly requests a push, commit, save, or publish. Keep tokens in environment secrets; never put them in frontend code or commit them to Git.
+Builder may create or update up to 20 text files per GitHub operation. It only calls the GitHub write tool when the user explicitly requests a push, commit, save, or publish. Keep tokens in environment secrets.
 
-## Replit and offline notes
+## Android and offline note
 
-Replit can host the web interface, but a Replit backend cannot reach Ollama at `127.0.0.1` on your personal PC. For local Qwen mode, run the backend on the same computer as Ollama, or configure a securely reachable Ollama endpoint. Do not expose Ollama publicly without authentication and network protections.
-
-The PWA can cache its interface, but that alone does not provide AI inference offline on Android. The Android APK workflow packages the interface; a true on-device Android model runtime is a separate feature.
+The Android APK is a client for the hosted GREEMEOW backend. Qwen responses require internet access. The PWA can cache its interface, but that does not make AI inference available offline.
