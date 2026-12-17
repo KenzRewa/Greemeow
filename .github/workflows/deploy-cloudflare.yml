@@ -17,10 +17,16 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          ref: main
+      - name: Checkout SHA-256 Git repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          git init --object-format=sha256
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          AUTH="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\\n')"
+          git -c http.extraheader="AUTHORIZATION: basic $AUTH" fetch --depth=1 origin +refs/heads/main:refs/remotes/origin/main
+          git checkout -B main refs/remotes/origin/main
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
