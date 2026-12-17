@@ -1,4 +1,5 @@
 const $ = s => document.querySelector(s);
+const API_BASE = (window.GREEMEOW_API_BASE || "").replace(/\/+$/, "");
 let history = [];
 const chat = $("#chat");
 function add(role, text, meta = "") {
@@ -37,7 +38,7 @@ async function ask(value) {
   $("#send").disabled = true;
   const output = add("assistant", "GREEMEOW sedang berpikir…", "PROCESSING");
   try {
-    const response = await fetch("/api/chat", {
+    const response = await fetch(API_BASE + "/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ messages: history, mode: $("#mode").value })
@@ -68,7 +69,7 @@ document.addEventListener("click", event => {
   const button = event.target.closest("[data-q]");
   if (button) ask(button.dataset.q);
 });
-fetch("/api/health").then(r => r.json()).then(data => {
+fetch(API_BASE + "/api/health").then(r => r.json()).then(data => {
   $("#status").textContent = data.ollamaCloudConfigured ? (data.openaiConfigured ? "Ollama Cloud + OpenAI ready" : "Ollama Cloud ready · OpenAI belum diatur") : "Ollama Cloud API key belum diatur";
   $(".foot i").style.background = "#64f59a";
 }).catch(() => $("#status").textContent = "Backend unavailable");
