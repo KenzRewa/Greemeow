@@ -25,7 +25,7 @@ function add(role, text, meta = "") {
 }
 function reset() {
   history = [];
-  chat.innerHTML = '<div class="welcome"><div class="hero">G</div><small>YOUR PERSONAL AI</small><h1>Think beyond.<br><em>Create anything.</em></h1><p>OpenAI Builder untuk proyek web/APK, Qwen lokal untuk coding dan diskusi serius.</p></div>';
+  chat.innerHTML = '<div class="welcome"><div class="hero">G</div><small>YOUR PERSONAL AI</small><h1>Think beyond.<br><em>Create anything.</em></h1><p>OpenAI Builder untuk proyek web/APK, Qwen melalui Ollama Cloud untuk coding dan diskusi serius.</p></div>';
 }
 async function ask(value) {
   const question = (value || $("#input").value).trim();
@@ -69,6 +69,6 @@ document.addEventListener("click", event => {
   if (button) ask(button.dataset.q);
 });
 fetch("/api/health").then(r => r.json()).then(data => {
-  $("#status").textContent = data.openaiConfigured ? "OpenAI ready · Ollama local" : "Ollama local · OpenAI belum diatur";
+  $("#status").textContent = data.ollamaCloudConfigured ? (data.openaiConfigured ? "Ollama Cloud + OpenAI ready" : "Ollama Cloud ready · OpenAI belum diatur") : "Ollama Cloud API key belum diatur";
   $(".foot i").style.background = "#64f59a";
 }).catch(() => $("#status").textContent = "Backend unavailable");
