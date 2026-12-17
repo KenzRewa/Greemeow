@@ -4,7 +4,7 @@
 Import this repository into Replit as a Node.js project and run `npm install`, then Run. The app listens on port 3000.
 
 ## AI modes
-- **Local**: Ollama endpoint, default model `olmo2:1b`. Download a model on the machine running Ollama.
+- **Local**: Ollama endpoint, default model `qwen2.5:1.5b` (smaller for low-RAM PCs). To try OLMo 2, set `OLLAMA_MODEL=olmo2:7b` and run `ollama pull olmo2:7b`; the official Ollama library lists OLMo 2 as 7B/13B, so it is much heavier and unsuitable for a 4 GB RAM PC. Download the model on the machine running Ollama.
 - **Cloud**: add `CLOUD_API_KEY` in Replit Secrets; set `CLOUD_BASE_URL` and `CLOUD_MODEL` for an OpenAI-compatible provider.
 - **Hybrid Auto**: tries Ollama first, then cloud if configured.
 
