@@ -19,6 +19,11 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: android-actions/setup-android@v3
+      - name: Configure remote Worker API endpoint
+        env:
+          GREEMEOW_API_BASE_URL: ${{ vars.GREEMEOW_API_BASE_URL }}
+        run: |
+          node -e 'const fs=require("node:fs"); fs.writeFileSync("web/runtime-config.js", "window.GREEMEOW_API_BASE = " + JSON.stringify(process.env.GREEMEOW_API_BASE_URL || "") + ";\\n");'
       - run: npm install
       - run: npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
       - run: npx cap init "GREEMEOW AI" com.greemeow.ai --web-dir=web
