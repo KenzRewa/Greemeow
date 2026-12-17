@@ -4,13 +4,20 @@ on:
   push:
     branches: ["main"]
     tags: ["v*"]
-jobs:
+permissions:\n  contents: read\n\njobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: main
+      - name: Checkout SHA-256 Git repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          git init --object-format=sha256
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          AUTH="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\\n')"
+          git -c http.extraheader="AUTHORIZATION: basic $AUTH" fetch --depth=1 origin +refs/heads/main:refs/remotes/origin/main
+          git checkout -B main refs/remotes/origin/main
       - uses: actions/setup-node@v4
         with:
           node-version: 20
